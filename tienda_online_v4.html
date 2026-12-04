@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tienda Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #e11d48;
+      --secondary: #0f172a;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .bg-primary { background-color: var(--primary); }
+    .text-primary { color: var(--primary); }
+    .border-primary { border-color: var(--primary); }
+    .bg-secondary { background-color: var(--secondary); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 pb-32 antialiased">
+
+  <!-- HEADER ELEGANTE -->
+  <header class="bg-secondary text-white sticky top-0 z-40 shadow-lg border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="storeLogo" src="" alt="Logo" class="w-10 h-10 rounded-full object-cover bg-white hidden border-2 border-white/25 shrink-0" />
+        <div id="storeLogoPlaceholder" class="w-10 h-10 rounded-full bg-primary flex items-center justify-center font-bold text-base shrink-0 shadow">
+          <i class="fa-solid fa-bag-shopping"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="storeName" class="font-extrabold text-base sm:text-lg leading-tight tracking-tight truncate">Tienda Online</h1>
+          <p id="storeSlogan" class="text-[11px] text-slate-300 truncate"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="abrirRastreo()" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          <i class="fa-solid fa-truck-fast text-emerald-400"></i>
+          <span class="hidden lg:inline">Rastreo</span>
+        </button>
+
+        <button onclick="abrirHistorialCliente()" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          <i class="fa-solid fa-clock-rotate-left text-sky-300"></i>
+          <span class="hidden lg:inline">Historial</span>
+        </button>
+
+        <button onclick="abrirCuenta()" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          <i class="fa-solid fa-user text-amber-400"></i>
+          <span id="navClienteNombre" class="hidden sm:inline">Cuenta</span>
+          <span id="navClientePuntos" class="bg-amber-400 text-slate-900 text-[11px] font-extrabold px-2 py-0.5 rounded-full hidden">0 pts</span>
+        </button>
+
+        <button onclick="abrirCarrito()" class="relative bg-primary hover:opacity-95 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-md transition">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span id="cartBadge" class="bg-white text-slate-900 text-xs font-extrabold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BANNER PRINCIPAL -->
+  <section id="bannerBox" class="max-w-6xl mx-auto px-4 pt-4 hidden">
+    <div class="rounded-2xl overflow-hidden shadow-md h-44 sm:h-64 bg-slate-200 border border-slate-200/80">
+      <img id="storeBanner" src="" alt="Promoción" class="w-full h-full object-cover" />
+    </div>
+  </section>
+
+  <!-- PANELES PUBLICITARIOS (DESCUENTOS / CÓDIGOS PROMOCIONALES) -->
+  <section id="panelesPubSection" class="max-w-6xl mx-auto px-4 pt-4 hidden">
+    <div id="panelesPubGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+  </section>
+
+  <!-- BUSCADOR Y SECCIONES -->
+  <section class="max-w-6xl mx-auto px-4 pt-5">
+    <div class="relative mb-4">
+      <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400"></i>
+      <input id="buscador" type="text" oninput="renderProductos()" placeholder="Buscar artículos en la tienda..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-primary shadow-sm text-sm transition" />
+    </div>
+    <div id="seccionesBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-2"></div>
+  </section>
+
+  <!-- CATÁLOGO -->
+  <main class="max-w-6xl mx-auto px-4 pt-3">
+    <div id="catalogoGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"></div>
+    <div id="catalogoVacio" class="hidden text-center py-16 text-slate-400">
+      <i class="fa-solid fa-box-open text-4xl mb-2"></i>
+      <p class="text-sm">No hay artículos en esta sección todavía.</p>
+    </div>
+  </main>
+
+  <!-- MODAL DETALLE DE PRODUCTO (FOTOS, VIDEOS, TALLAS Y COLORES) -->
+  <div id="modalProducto" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4 backdrop-blur-[1px]">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+      <div class="relative bg-slate-900 h-72 flex items-center justify-center overflow-hidden">
+        <img id="detImg" src="" class="max-h-full max-w-full object-contain" />
+        <video id="detVideo" controls playsinline class="max-h-full max-w-full hidden"></video>
+        <iframe id="detIframe" class="w-full h-full hidden border-0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+
+        <button onclick="cerrarModal('modalProducto')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center transition z-10">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <span id="detPromoBadge" class="absolute top-3 left-3 bg-primary text-white text-xs font-bold px-2.5 py-1 rounded-full hidden shadow z-10"></span>
+      </div>
+
+      <div id="detThumbs" class="flex gap-2 p-2.5 bg-slate-50 overflow-x-auto border-b"></div>
+
+      <div class="p-5 overflow-y-auto space-y-3">
+        <span id="detSeccion" class="text-xs font-extrabold uppercase tracking-wider text-primary"></span>
+        <h2 id="detNombre" class="text-xl font-extrabold text-slate-900 leading-snug"></h2>
+        <div id="detPrecios" class="flex items-baseline gap-2"></div>
+        <p id="detPuntos" class="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-1 rounded-lg inline-block"></p>
+        <p id="detDesc" class="text-sm text-slate-600 whitespace-pre-line"></p>
+
+        <!-- SELECTOR DE TALLAS DISPONIBLES -->
+        <div id="detTallasBox" class="hidden pt-1">
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">1. Selecciona tu talla disponible *</label>
+          <div id="detTallasBotones" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- SELECTOR DE COLORES DISPONIBLES -->
+        <div id="detColoresBox" class="hidden pt-1">
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">2. Selecciona tu color disponible *</label>
+          <div id="detColoresBotones" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- OTRAS VARIANTES OPCIONALES -->
+        <div id="detVariantesBox" class="hidden pt-1">
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Opción adicional</label>
+          <select id="detVarianteSelect" class="w-full px-3 py-2 rounded-xl border text-sm bg-slate-50 font-semibold text-slate-800"></select>
+        </div>
+      </div>
+
+      <div class="p-4 border-t bg-slate-50">
+        <button id="detBtnAdd" class="w-full bg-primary hover:opacity-95 text-white font-bold py-3 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-cart-plus"></i> Agregar al Carrito
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CARRITO Y ENVÍO A WHATSAPP -->
+  <div id="modalCarrito" class="fixed inset-0 bg-black/65 z-50 hidden justify-end backdrop-blur-[1px]">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="p-4 bg-secondary text-white flex items-center justify-between">
+        <h2 class="font-bold text-lg flex items-center gap-2"><i class="fa-solid fa-cart-shopping text-primary"></i> Tu Carrito</h2>
+        <button onclick="cerrarModal('modalCarrito')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <div id="carritoItems" class="space-y-2.5"></div>
+
+        <div id="checkoutBox" class="space-y-3.5 hidden">
+          <div class="bg-slate-50 p-3.5 rounded-2xl border space-y-2">
+            <label class="text-xs font-bold uppercase text-slate-500">Cupón (General o Personal)</label>
+            <div class="flex gap-2">
+              <input id="cuponInput" type="text" placeholder="Ej. PROMO10" class="flex-1 uppercase px-3 py-2 rounded-xl border text-sm bg-white" />
+              <button onclick="aplicarCupon()" class="bg-secondary text-white px-4 py-2 rounded-xl text-sm font-bold">Aplicar</button>
+            </div>
+            <p id="cuponStatus" class="text-xs hidden"></p>
+          </div>
+
+          <div id="puntosCanjeBox" class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 hidden">
+            <label class="flex items-center justify-between cursor-pointer gap-2">
+              <div>
+                <p class="text-sm font-bold text-amber-900">Canjear mis puntos</p>
+                <p id="puntosCanjeDesc" class="text-xs text-amber-700"></p>
+              </div>
+              <input id="usarPuntosCheck" type="checkbox" onchange="recalcularCarrito()" class="w-5 h-5 accent-amber-600" />
+            </label>
+          </div>
+
+          <div class="bg-slate-50 p-3.5 rounded-2xl border space-y-2">
+            <label class="text-xs font-bold uppercase text-slate-500">Modalidad de pago a coordinar</label>
+            <select id="formaPagoSelect" class="w-full px-3 py-2 rounded-xl border text-sm bg-white font-medium">
+              <option value="Pago completo por transferencia/depósito">Pago completo (Transferencia / Depósito)</option>
+              <option value="50% de adelanto">50% de adelanto y resto al recibir</option>
+              <option value="Pago en efectivo al entregar">Pago en efectivo al entregar</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-50 p-3.5 rounded-2xl border space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-500">Datos de entrega</span>
+              <button id="btnIrLoginCart" onclick="cerrarModal('modalCarrito'); abrirCuenta();" class="text-xs text-primary font-bold underline">Iniciar sesión</button>
+            </div>
+            <input id="cliNombreInput" type="text" placeholder="Nombre completo *" class="w-full px-3 py-2 rounded-xl border text-sm bg-white" />
+            <input id="cliTelInput" type="tel" placeholder="Teléfono / WhatsApp *" class="w-full px-3 py-2 rounded-xl border text-sm bg-white" />
+            <textarea id="cliDirInput" rows="2" placeholder="Dirección exacta de entrega *" class="w-full px-3 py-2 rounded-xl border text-sm bg-white"></textarea>
+          </div>
+
+          <div class="bg-white p-3.5 rounded-2xl border space-y-1.5 text-sm shadow-xs">
+            <div class="flex justify-between text-slate-600">
+              <span>Subtotal:</span>
+              <span id="totSubtotal">L. 0.00</span>
+            </div>
+            <div id="filaDescCupon" class="flex justify-between text-emerald-600 hidden">
+              <span>Descuento cupón:</span>
+              <span id="totDescCupon">- L. 0.00</span>
+            </div>
+            <div id="filaDescPuntos" class="flex justify-between text-amber-600 hidden">
+              <span>Descuento puntos:</span>
+              <span id="totDescPuntos">- L. 0.00</span>
+            </div>
+            <div class="flex justify-between font-extrabold text-base text-slate-900 pt-2 border-t">
+              <span>Total:</span>
+              <span id="totFinal">L. 0.00</span>
+            </div>
+            <p id="totPuntosGanar" class="text-xs text-emerald-700 font-semibold text-right hidden"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="carritoFooter" class="p-4 border-t bg-slate-50 hidden">
+        <button onclick="enviarPedidoWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-whatsapp text-xl"></i> Enviar Pedido por WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CUENTA DE CLIENTE -->
+  <div id="modalCuenta" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4 backdrop-blur-[1px]">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button onclick="cerrarModal('modalCuenta')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700">
+        <i class="fa-solid fa-xmark text-xl"></i>
+      </button>
+
+      <div id="authForms">
+        <div class="flex gap-4 mb-4 border-b pb-2">
+          <button id="tabBtnLogin" onclick="cambiarTabAuth('login')" class="font-bold text-primary border-b-2 border-primary pb-1 text-sm">Iniciar Sesión</button>
+          <button id="tabBtnReg" onclick="cambiarTabAuth('registro')" class="font-semibold text-slate-400 pb-1 text-sm">Registrarse</button>
+        </div>
+
+        <form id="formLoginCliente" onsubmit="iniciarSesionCliente(event)" class="space-y-3">
+          <p class="text-xs text-slate-500">Inicia sesión con tu cuenta para acumular puntos, rastrear pedidos activos y revisar tu historial.</p>
+          <input id="loginCorreo" type="email" required placeholder="Correo electrónico" class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+          <input id="loginClave" type="password" required placeholder="Contraseña" class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+          <button type="submit" class="w-full bg-primary text-white font-bold py-2.5 rounded-xl text-sm shadow">Entrar a mi cuenta</button>
+        </form>
+
+        <form id="formRegistroCliente" onsubmit="registrarCliente(event)" class="space-y-2.5 hidden">
+          <p class="text-xs text-slate-500">Crea tu cuenta para recibir puntos en cada compra y cupones personales.</p>
+          <input id="regNombre" type="text" required placeholder="Nombre completo" class="w-full px-3 py-2 rounded-xl border text-sm" />
+          <input id="regTel" type="tel" required placeholder="Teléfono / WhatsApp" class="w-full px-3 py-2 rounded-xl border text-sm" />
+          <input id="regCorreo" type="email" required placeholder="Correo electrónico" class="w-full px-3 py-2 rounded-xl border text-sm" />
+          <input id="regDir" type="text" required placeholder="Dirección de entrega" class="w-full px-3 py-2 rounded-xl border text-sm" />
+          <input id="regClave" type="password" required minlength="4" placeholder="Contraseña (mín. 4 caracteres)" class="w-full px-3 py-2 rounded-xl border text-sm" />
+          <button type="submit" class="w-full bg-primary text-white font-bold py-2.5 rounded-xl text-sm shadow">Crear cuenta</button>
+        </form>
+      </div>
+
+      <div id="perfilClienteBox" class="hidden space-y-4">
+        <div>
+          <h3 id="perfNombre" class="font-extrabold text-lg text-slate-900"></h3>
+          <p id="perfInfo" class="text-xs text-slate-500"></p>
+        </div>
+
+        <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white p-4 rounded-2xl shadow">
+          <p class="text-xs uppercase opacity-90">Puntos Acumulados</p>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="perfPuntos" class="text-3xl font-extrabold">0 pts</span>
+            <span id="perfEquiv" class="text-xs font-bold bg-white/20 px-2.5 py-1 rounded-lg">L. 0.00</span>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Mis Cupones Personales</h4>
+          <div id="perfCupones" class="space-y-2"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="cerrarModal('modalCuenta'); abrirRastreo();" class="bg-slate-900 text-white font-bold py-2 rounded-xl text-xs">Rastreo Activo</button>
+          <button onclick="cerrarModal('modalCuenta'); abrirHistorialCliente();" class="bg-sky-600 text-white font-bold py-2 rounded-xl text-xs">Historial</button>
+        </div>
+        <button onclick="cerrarSesionCliente()" class="w-full border border-slate-300 text-slate-600 font-semibold px-4 py-2 rounded-xl text-xs">Cerrar Sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RASTREO DE PEDIDO -->
+  <div id="modalRastreo" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4 backdrop-blur-[1px]">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto space-y-4">
+      <button onclick="cerrarModal('modalRastreo')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700">
+        <i class="fa-solid fa-xmark text-xl"></i>
+      </button>
+
+      <div>
+        <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-truck-fast text-primary"></i> Rastreo de Pedidos en Curso
+        </h2>
+        <p class="text-xs text-slate-500">Cuando un pedido se completa, pasa automáticamente a tu Historial.</p>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="rastreoCodigoInput" type="text" placeholder="Código (Ej. PED-1001) o teléfono" class="flex-1 px-3.5 py-2.5 rounded-xl border text-sm uppercase" />
+        <button onclick="buscarRastreo()" class="bg-primary text-white font-bold px-4 py-2.5 rounded-xl text-sm">Buscar</button>
+      </div>
+
+      <div id="rastreoResultado" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL HISTORIAL DE PEDIDOS DEL CLIENTE -->
+  <div id="modalHistorial" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4 backdrop-blur-[1px]">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto space-y-4">
+      <button onclick="cerrarModal('modalHistorial')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700">
+        <i class="fa-solid fa-xmark text-xl"></i>
+      </button>
+
+      <div>
+        <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-clock-rotate-left text-primary"></i> Historial de Pedidos
+        </h2>
+        <p class="text-xs text-slate-500">Revisa tus compras anteriores, vuelve a pedir con un clic o limpia registros del historial.</p>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="historialFiltroInput" type="text" oninput="renderHistorialCliente()" placeholder="Filtrar por código (PED-...) o teléfono" class="flex-1 px-3.5 py-2 rounded-xl border text-sm uppercase" />
+      </div>
+
+      <div id="historialLista" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- REPRODUCTOR DE MÚSICA FLOTANTE FIJO INFERIOR -->
+  <div id="floatingMusicPlayer" class="fixed bottom-0 left-0 right-0 z-40 bg-secondary/95 backdrop-blur-md text-white border-t border-white/15 shadow-2xl hidden">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="musicPlayBtn" onclick="togglePlayMusic()" class="w-10 h-10 rounded-full bg-primary hover:opacity-90 text-white flex items-center justify-center shrink-0 shadow">
+          <i id="musicPlayIcon" class="fa-solid fa-play"></i>
+        </button>
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold flex items-center gap-1">
+            <i class="fa-solid fa-music"></i> Ambiente Musical
+          </p>
+          <p id="musicTrackTitle" class="text-xs sm:text-sm font-bold truncate">Música de la Tienda</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="musicPrevBtn" onclick="cambiarPistaMusic(-1)" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs hidden" title="Anterior">
+          <i class="fa-solid fa-backward-step"></i>
+        </button>
+        <button id="musicNextBtn" onclick="cambiarPistaMusic(1)" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs hidden" title="Siguiente">
+          <i class="fa-solid fa-forward-step"></i>
+        </button>
+        <button onclick="minimizarReproductor()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs" title="Ocultar barra">
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+      </div>
+    </div>
+    <video id="storeAudioTag" preload="metadata" playsinline class="hidden"></video>
+    <div id="ytHiddenWrap" class="w-0 h-0 overflow-hidden pointer-events-none"></div>
+  </div>
+
+  <!-- BOTÓN RESTAURAR MÚSICA SI SE MINIMIZÓ -->
+  <button id="restoreMusicBtn" onclick="restaurarReproductor()" class="fixed bottom-4 right-4 z-40 bg-secondary text-white border border-white/20 px-3.5 py-2.5 rounded-full shadow-xl text-xs font-bold hidden items-center gap-2">
+    <i class="fa-solid fa-music text-primary"></i> Música
+  </button>
+
+  <script>
+    const STORAGE_KEY = 'tienda_online_db_v3';
+
+    const API_SERVER_URL = 'api_servidor.php';
+    let servidorDisponible = false;
+
+    async function sincronizarConServidor(db) {
+      try {
+        const res = await fetch(API_SERVER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(db)
+        });
+        if (res.ok) {
+          servidorDisponible = true;
+        }
+      } catch (_) {
+        // Sin servidor PHP activo: funciona normal con localStorage
+      }
+    }
+
+    async function cargarDesdeServidorSiExiste() {
+      // 1) Intenta leer tienda_datos.json (ideal para GitHub Pages / repositorio estático)
+      try {
+        const resJson = await fetch('tienda_datos.json?t=' + Date.now());
+        if (resJson.ok) {
+          const dataJson = await resJson.json();
+          if (dataJson && dataJson.config) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dataJson));
+            if (typeof renderTodo === 'function' && !window.__reRenderingFromJson) {
+              window.__reRenderingFromJson = true;
+              renderTodo();
+              window.__reRenderingFromJson = false;
+            }
+            if (typeof renderOficina === 'function' && !window.__reRenderingOficina) {
+              window.__reRenderingOficina = true;
+              renderOficina();
+              window.__reRenderingOficina = false;
+            }
+            return;
+          }
+        }
+      } catch (_) {}
+
+      // 2) Intenta leer api_servidor.php (si está en hosting PHP)
+      try {
+        const res = await fetch(API_SERVER_URL + '?t=' + Date.now());
+        if (!res.ok) return;
+        const data = await res.json();
+        servidorDisponible = true;
+        if (data && !data.empty && data.config) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          if (typeof renderTodo === 'function' && !window.__reRenderingFromJson) {
+            window.__reRenderingFromJson = true;
+            renderTodo();
+            window.__reRenderingFromJson = false;
+          }
+          if (typeof renderOficina === 'function' && !window.__reRenderingOficina) {
+            window.__reRenderingOficina = true;
+            renderOficina();
+            window.__reRenderingOficina = false;
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function subirArchivoAlServidor(file) {
+      if (!file) return null;
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await fetch(API_SERVER_URL + '?action=upload', {
+          method: 'POST',
+          body: fd
+        });
+        if (!res.ok) return null;
+        const out = await res.json();
+        return out && out.ok && out.url ? out.url : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    const SESSION_KEY = 'tienda_online_session_v3';
+
+    const ESTADOS_ORDEN = [
+      'Pedido recibido / Pendiente de aprobación',
+      'Aprobado — Coordinando pago',
+      'Pedido preparado y facturado',
+      'Pedido en ruta',
+      'Pedido en zona de entrega (Esperando confirmación con cliente)',
+      'Pedido completado'
+    ];
+
+    const defaultDB = {
+      config: {
+        nombre: 'Tienda Online',
+        eslogan: 'Artículos seleccionados con entrega rápida',
+        whatsapp: '50489888275',
+        colorPrimario: '#e11d48',
+        colorSecundario: '#0f172a',
+        logo: '',
+        banner: '',
+        lempirasPorPunto: 10,
+        valorPuntoLempiras: 0.25,
+        adminUser: 'admin',
+        adminPass: 'admin1234',
+        musicaActiva: false,
+        musicaModo: 'enlace',
+        musicaTitulo: 'Música de Tienda',
+        musicaUrl: '',
+        musicaLista: []
+      },
+      panelesPublicitarios: [
+        {
+          id: 1,
+          titulo: '¡Ropa con 20% de Descuento!',
+          subtitulo: 'Usa el código promocional al finalizar tu pedido',
+          codigoPromo: 'MODA20',
+          colorFondo: '#be123c',
+          imagen: ''
+        }
+      ],
+      secciones: [
+        { id: 1, nombre: 'Novedades' },
+        { id: 2, nombre: 'Promociones' },
+        { id: 3, nombre: 'Accesorios' }
+      ],
+      productos: [
+        {
+          id: 101,
+          seccionId: 1,
+          nombre: 'Conjunto Casual de Ejemplo',
+          descripcion: 'El cliente puede elegir su talla y color disponible, además de ver fotos y videos del artículo.',
+          precioNormal: 650,
+          precioOferta: 520,
+          etiquetaPromo: '-20% OFF',
+          tallas: ['S', 'M', 'L', 'XL'],
+          colores: ['Negro', 'Blanco', 'Vino'],
+          variantes: [],
+          proveedor: '',
+          disponible: true,
+          imagenes: ['https://placehold.co/600x600/f1f5f9/0f172a?text=Tu+Articulo'],
+          videos: []
+        }
+      ],
+      clientes: [],
+      cupones: [],
+      pedidos: []
+    };
+
+    function getDB() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultDB));
+        return structuredClone(defaultDB);
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultDB),
+          ...parsed,
+          config: { ...structuredClone(defaultDB.config), ...(parsed.config || {}) }
+        };
+      } catch {
+        return structuredClone(defaultDB);
+      }
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      sincronizarConServidor(db);
+    }
+
+    let appState = {
+      seccionActiva: 'all',
+      carrito: JSON.parse(localStorage.getItem('tienda_carrito_v3') || '[]'),
+      cuponAplicado: null,
+      tallaSeleccionada: '',
+      colorSeleccionado: ''
+    };
+
+    let musicState = {
+      playing: false,
+      index: 0,
+      ytId: ''
+    };
+
+    const fmtL = (n) => 'L. ' + Number(n || 0).toLocaleString('es-HN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function getClienteActual(db) {
+      const cid = localStorage.getItem(SESSION_KEY);
+      if (!cid) return null;
+      return db.clientes.find(c => String(c.id) === String(cid)) || null;
+    }
+
+    function extraerYouTubeId(inputStr) {
+      if (!inputStr) return '';
+      const clean = String(inputStr).trim();
+      const srcMatch = clean.match(/src=["']([^"']+)["']/i);
+      const target = srcMatch ? srcMatch[1] : clean;
+      const regExp = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      const match = target.match(regExp);
+      if (match) return match[1];
+      if (/^[a-zA-Z0-9_-]{11}$/.test(target)) return target;
+      return '';
+    }
+
+    function renderTodo() {
+      const db = getDB();
+      const cfg = db.config;
+
+      document.documentElement.style.setProperty('--primary', cfg.colorPrimario || '#e11d48');
+      document.documentElement.style.setProperty('--secondary', cfg.colorSecundario || '#0f172a');
+      document.title = cfg.nombre || 'Tienda Online';
+      document.getElementById('storeName').textContent = cfg.nombre;
+      document.getElementById('storeSlogan').textContent = cfg.eslogan || '';
+
+      if (cfg.logo) {
+        const l = document.getElementById('storeLogo');
+        l.src = cfg.logo;
+        l.classList.remove('hidden');
+        document.getElementById('storeLogoPlaceholder').classList.add('hidden');
+      } else {
+        document.getElementById('storeLogo').classList.add('hidden');
+        document.getElementById('storeLogoPlaceholder').classList.remove('hidden');
+      }
+
+      if (cfg.banner) {
+        document.getElementById('storeBanner').src = cfg.banner;
+        document.getElementById('bannerBox').classList.remove('hidden');
+      } else {
+        document.getElementById('bannerBox').classList.add('hidden');
+      }
+
+      const cli = getClienteActual(db);
+      const ptsBadge = document.getElementById('navClientePuntos');
+      if (cli) {
+        document.getElementById('navClienteNombre').textContent = cli.nombre.split(' ')[0];
+        ptsBadge.textContent = `${cli.puntos || 0} pts`;
+        ptsBadge.classList.remove('hidden');
+        document.getElementById('cliNombreInput').value = cli.nombre;
+        document.getElementById('cliTelInput').value = cli.telefono;
+        document.getElementById('cliDirInput').value = cli.direccion;
+        document.getElementById('btnIrLoginCart').classList.add('hidden');
+      } else {
+        document.getElementById('navClienteNombre').textContent = 'Cuenta';
+        ptsBadge.classList.add('hidden');
+        document.getElementById('btnIrLoginCart').classList.remove('hidden');
+      }
+
+      renderPanelesPublicitarios(db);
+      renderSecciones(db);
+      renderProductos(db);
+      actualizarBadgeCarrito();
+      configurarReproductorMusica(db);
+    }
+
+    function renderPanelesPublicitarios(db) {
+      const sec = document.getElementById('panelesPubSection');
+      const grid = document.getElementById('panelesPubGrid');
+      const paneles = Array.isArray(db.panelesPublicitarios) ? db.panelesPublicitarios : [];
+
+      if (!paneles.length) {
+        sec.classList.add('hidden');
+        return;
+      }
+
+      sec.classList.remove('hidden');
+      grid.innerHTML = paneles.map(pan => {
+        const bg = pan.colorFondo || '#be123c';
+        return `
+          <div style="background-color: ${bg};" class="rounded-2xl overflow-hidden shadow-md text-white relative flex items-center justify-between p-4 min-h-[115px] border border-white/15">
+            ${pan.imagen ? `<img src="${pan.imagen}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" />` : ''}
+            <div class="relative z-10 space-y-1.5 max-w-[75%]">
+              <span class="inline-block bg-white/20 backdrop-blur-xs text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full">Promoción</span>
+              <h3 class="font-extrabold text-base sm:text-lg leading-tight">${pan.titulo || ''}</h3>
+              ${pan.subtitulo ? `<p class="text-xs text-white/90 leading-snug">${pan.subtitulo}</p>` : ''}
+              ${pan.codigoPromo ? `
+                <button onclick="copiarCodigoPanel('${pan.codigoPromo}')" class="mt-1 inline-flex items-center gap-1.5 bg-white text-slate-900 font-extrabold text-xs px-3 py-1 rounded-lg shadow hover:scale-105 transition">
+                  <i class="fa-solid fa-ticket text-primary"></i> Código: ${pan.codigoPromo} <i class="fa-regular fa-copy text-[11px] text-slate-500"></i>
+                </button>
+              ` : ''}
+            </div>
+            <div class="relative z-10 text-3xl opacity-30">
+              <i class="fa-solid fa-tags"></i>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copiarCodigoPanel(codigo) {
+      if (navigator.clipboard) navigator.clipboard.writeText(codigo).catch(() => {});
+      document.getElementById('cuponInput').value = codigo;
+      alert(`Código promocional "${codigo}" copiado. Pégalo o aplícalo directo en tu carrito.`);
+    }
+
+    function renderSecciones(db) {
+      const bar = document.getElementById('seccionesBar');
+      let html = `<button onclick="selSeccion('all')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition ${appState.seccionActiva === 'all' ? 'bg-primary text-white shadow' : 'bg-white text-slate-600 border'}">Todo</button>`;
+      db.secciones.forEach(s => {
+        const active = String(appState.seccionActiva) === String(s.id);
+        html += `<button onclick="selSeccion('${s.id}')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition ${active ? 'bg-primary text-white shadow' : 'bg-white text-slate-600 border'}">${s.nombre}</button>`;
+      });
+      bar.innerHTML = html;
+    }
+
+    function selSeccion(id) {
+      appState.seccionActiva = id;
+      renderTodo();
+    }
+
+    function renderProductos(db = getDB()) {
+      const q = document.getElementById('buscador').value.toLowerCase().trim();
+      const lista = db.productos.filter(p => {
+        const okSec = appState.seccionActiva === 'all' || String(p.seccionId) === String(appState.seccionActiva);
+        const okQ = !q || p.nombre.toLowerCase().includes(q) || (p.descripcion || '').toLowerCase().includes(q);
+        return okSec && okQ;
+      });
+
+      const grid = document.getElementById('catalogoGrid');
+      const vacio = document.getElementById('catalogoVacio');
+
+      if (!lista.length) {
+        grid.innerHTML = '';
+        vacio.classList.remove('hidden');
+        return;
+      }
+      vacio.classList.add('hidden');
+
+      grid.innerHTML = lista.map(p => {
+        const sec = db.secciones.find(s => String(s.id) === String(p.seccionId));
+        const img = (p.imagenes && p.imagenes.length) ? p.imagenes[0] : 'https://placehold.co/400x400?text=Sin+Foto';
+        const tieneOferta = p.precioOferta && Number(p.precioOferta) > 0 && Number(p.precioOferta) < Number(p.precioNormal);
+        const pct = tieneOferta ? Math.round((1 - Number(p.precioOferta) / Number(p.precioNormal)) * 100) : 0;
+        const badge = p.etiquetaPromo || (tieneOferta ? `-${pct}%` : '');
+        const agotado = p.disponible === false;
+        const tieneVideos = Array.isArray(p.videos) && p.videos.length > 0;
+        const tallas = Array.isArray(p.tallas) ? p.tallas : [];
+        const colores = Array.isArray(p.colores) ? p.colores : [];
+
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col justify-between hover:shadow-md transition">
+            <div onclick="verDetalle(${p.id})" class="cursor-pointer relative aspect-square bg-slate-100 overflow-hidden">
+              <img src="${img}" alt="${p.nombre}" class="w-full h-full object-cover ${agotado ? 'opacity-50 grayscale' : ''}" />
+              ${badge ? `<span class="absolute top-2 left-2 bg-primary text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow">${badge}</span>` : ''}
+              <div class="absolute bottom-2 right-2 flex gap-1">
+                ${tieneVideos ? `<span class="bg-rose-600/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-full"><i class="fa-solid fa-play"></i> Video</span>` : ''}
+                ${p.imagenes && p.imagenes.length > 1 ? `<span class="bg-black/60 text-white text-[10px] px-2 py-0.5 rounded-full"><i class="fa-regular fa-images"></i> ${p.imagenes.length}</span>` : ''}
+              </div>
+              ${agotado ? `<span class="absolute inset-0 flex items-center justify-center bg-black/45 text-white font-extrabold text-xs">AGOTADO</span>` : ''}
+            </div>
+            <div class="p-3 flex-1 flex flex-col justify-between">
+              <div onclick="verDetalle(${p.id})" class="cursor-pointer">
+                <p class="text-[11px] text-slate-400 font-semibold">${sec ? sec.nombre : 'General'}</p>
+                <h3 class="font-bold text-sm text-slate-800 line-clamp-2 mt-0.5">${p.nombre}</h3>
+                ${tallas.length || colores.length ? `
+                  <div class="flex flex-wrap gap-1 mt-1.5">
+                    ${tallas.length ? `<span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-semibold">Tallas: ${tallas.join(', ')}</span>` : ''}
+                    ${colores.length ? `<span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-semibold">Colores: ${colores.length}</span>` : ''}
+                  </div>
+                ` : ''}
+              </div>
+              <div class="mt-2">
+                ${tieneOferta ? `
+                  <p class="text-xs text-slate-400 line-through">${fmtL(p.precioNormal)}</p>
+                  <p class="text-base font-extrabold text-primary">${fmtL(p.precioOferta)}</p>
+                ` : `
+                  <p class="text-base font-extrabold text-slate-900">${fmtL(p.precioNormal)}</p>
+                `}
+                <button ${agotado ? 'disabled' : ''} onclick="verDetalle(${p.id})" class="mt-2 w-full ${agotado ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-secondary hover:opacity-90 text-white'} text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-cart-plus"></i> ${agotado ? 'Agotado' : 'Elegir y Agregar'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function mostrarMedioDetalle(tipo, src) {
+      const imgEl = document.getElementById('detImg');
+      const vidEl = document.getElementById('detVideo');
+      const ifrEl = document.getElementById('detIframe');
+
+      vidEl.pause();
+      vidEl.src = '';
+      ifrEl.src = '';
+
+      imgEl.classList.add('hidden');
+      vidEl.classList.add('hidden');
+      ifrEl.classList.add('hidden');
+
+      if (tipo === 'video_archivo') {
+        vidEl.src = src;
+        vidEl.classList.remove('hidden');
+      } else if (tipo === 'video_yt') {
+        ifrEl.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+        ifrEl.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        ifrEl.setAttribute('allowfullscreen', '');
+        ifrEl.src = `https://www.youtube.com/embed/${src}?autoplay=1`;
+        ifrEl.classList.remove('hidden');
+      } else {
+        imgEl.src = src;
+        imgEl.classList.remove('hidden');
+      }
+    }
+
+    function verDetalle(id) {
+      const db = getDB();
+      const p = db.productos.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      const sec = db.secciones.find(s => String(s.id) === String(p.seccionId));
+      const imgs = (p.imagenes && p.imagenes.length) ? p.imagenes : ['https://placehold.co/500x500?text=Sin+Foto'];
+      const videos = Array.isArray(p.videos) ? p.videos : [];
+
+      mostrarMedioDetalle('imagen', imgs[0]);
+
+      const thumbs = document.getElementById('detThumbs');
+      const itemsGaleria = [];
+      imgs.forEach(src => {
+        itemsGaleria.push(`<img src="${src}" onclick="mostrarMedioDetalle('imagen', '${src}')" class="w-14 h-14 object-cover rounded-lg border-2 border-transparent hover:border-primary cursor-pointer shrink-0" />`);
+      });
+      videos.forEach((v, idx) => {
+        const ytId = extraerYouTubeId(v.url || v);
+        if (ytId) {
+          itemsGaleria.push(`
+            <button type="button" onclick="mostrarMedioDetalle('video_yt', '${ytId}')" class="w-14 h-14 rounded-lg bg-slate-900 text-white flex flex-col items-center justify-center shrink-0 border-2 border-rose-500 text-[10px] font-bold">
+              <i class="fa-brands fa-youtube text-rose-500 text-base"></i> Video ${idx + 1}
+            </button>
+          `);
+        } else {
+          const vSrc = v.url || v;
+          itemsGaleria.push(`
+            <button type="button" onclick="mostrarMedioDetalle('video_archivo', '${vSrc}')" class="w-14 h-14 rounded-lg bg-slate-900 text-white flex flex-col items-center justify-center shrink-0 border-2 border-rose-500 text-[10px] font-bold">
+              <i class="fa-solid fa-video text-rose-400 text-base"></i> Video ${idx + 1}
+            </button>
+          `);
+        }
+      });
+
+      if (itemsGaleria.length > 1) {
+        thumbs.classList.remove('hidden');
+        thumbs.innerHTML = itemsGaleria.join('');
+      } else {
+        thumbs.classList.add('hidden');
+      }
+
+      const tieneOferta = p.precioOferta && Number(p.precioOferta) > 0 && Number(p.precioOferta) < Number(p.precioNormal);
+      const precioFinal = tieneOferta ? Number(p.precioOferta) : Number(p.precioNormal);
+      const pct = tieneOferta ? Math.round((1 - precioFinal / Number(p.precioNormal)) * 100) : 0;
+      const badge = document.getElementById('detPromoBadge');
+      if (p.etiquetaPromo || tieneOferta) {
+        badge.textContent = p.etiquetaPromo || `-${pct}%`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      document.getElementById('detSeccion').textContent = sec ? sec.nombre : 'Catálogo';
+      document.getElementById('detNombre').textContent = p.nombre;
+      document.getElementById('detDesc').textContent = p.descripcion || '';
+      document.getElementById('detPrecios').innerHTML = tieneOferta
+        ? `<span class="text-2xl font-extrabold text-primary">${fmtL(p.precioOferta)}</span> <span class="text-sm text-slate-400 line-through">${fmtL(p.precioNormal)}</span>`
+        : `<span class="text-2xl font-extrabold text-slate-900">${fmtL(p.precioNormal)}</span>`;
+
+      const pts = Math.floor(precioFinal / Number(db.config.lempirasPorPunto || 10));
+      document.getElementById('detPuntos').textContent = `Ganas +${pts} puntos con este artículo`;
+
+      // Tallas disponibles
+      const tallas = Array.isArray(p.tallas) ? p.tallas.filter(Boolean) : [];
+      const tallasBox = document.getElementById('detTallasBox');
+      const tallasCont = document.getElementById('detTallasBotones');
+      appState.tallaSeleccionada = tallas.length ? tallas[0] : '';
+      if (tallas.length) {
+        tallasBox.classList.remove('hidden');
+        renderBotonesTalla(tallas);
+      } else {
+        tallasBox.classList.add('hidden');
+      }
+
+      // Colores disponibles
+      const colores = Array.isArray(p.colores) ? p.colores.filter(Boolean) : [];
+      const coloresBox = document.getElementById('detColoresBox');
+      appState.colorSeleccionado = colores.length ? colores[0] : '';
+      if (colores.length) {
+        coloresBox.classList.remove('hidden');
+        renderBotonesColor(colores);
+      } else {
+        coloresBox.classList.add('hidden');
+      }
+
+      // Otras variantes
+      const varBox = document.getElementById('detVariantesBox');
+      const varSel = document.getElementById('detVarianteSelect');
+      const vars = Array.isArray(p.variantes) ? p.variantes.filter(Boolean) : [];
+      if (vars.length > 0) {
+        varBox.classList.remove('hidden');
+        varSel.innerHTML = vars.map(v => `<option value="${v}">${v}</option>`).join('');
+      } else {
+        varBox.classList.add('hidden');
+        varSel.innerHTML = `<option value="">Estándar</option>`;
+      }
+
+      document.getElementById('detBtnAdd').onclick = () => {
+        if (tallas.length && !appState.tallaSeleccionada) {
+          alert('Por favor selecciona una talla disponible.');
+          return;
+        }
+        if (colores.length && !appState.colorSeleccionado) {
+          alert('Por favor selecciona un color disponible.');
+          return;
+        }
+        const partes = [];
+        if (appState.tallaSeleccionada) partes.push(`Talla: ${appState.tallaSeleccionada}`);
+        if (appState.colorSeleccionado) partes.push(`Color: ${appState.colorSeleccionado}`);
+        if (vars.length > 0 && varSel.value) partes.push(varSel.value);
+
+        agregarCarrito(p.id, 1, partes.join(' | '));
+        cerrarModalDetalle();
+      };
+
+      abrirModal('modalProducto');
+    }
+
+    function renderBotonesTalla(tallas) {
+      const cont = document.getElementById('detTallasBotones');
+      cont.innerHTML = tallas.map(t => {
+        const active = appState.tallaSeleccionada === t;
+        return `<button type="button" onclick="seleccionarTalla('${t}', ${JSON.stringify(tallas).replace(/"/g, '&quot;')})" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 transition ${active ? 'border-primary bg-primary text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'}">${t}</button>`;
+      }).join('');
+    }
+
+    function seleccionarTalla(t, tallas) {
+      appState.tallaSeleccionada = t;
+      renderBotonesTalla(tallas);
+    }
+
+    function renderBotonesColor(colores) {
+      const cont = document.getElementById('detColoresBotones');
+      cont.innerHTML = colores.map(c => {
+        const active = appState.colorSeleccionado === c;
+        return `<button type="button" onclick="seleccionarColor('${c}', ${JSON.stringify(colores).replace(/"/g, '&quot;')})" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 transition ${active ? 'border-primary bg-primary text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'}">${c}</button>`;
+      }).join('');
+    }
+
+    function seleccionarColor(c, colores) {
+      appState.colorSeleccionado = c;
+      renderBotonesColor(colores);
+    }
+
+    function cerrarModalDetalle() {
+      const vidEl = document.getElementById('detVideo');
+      const ifrEl = document.getElementById('detIframe');
+      vidEl.pause();
+      vidEl.src = '';
+      ifrEl.src = '';
+      cerrarModal('modalProducto');
+    }
+
+    // REPRODUCTOR DE MÚSICA Y AUDIO/VIDEO MP4 FLOTANTE
+    function configurarReproductorMusica(db) {
+      const cfg = db.config;
+      const player = document.getElementById('floatingMusicPlayer');
+      const mediaEl = document.getElementById('storeAudioTag');
+      const titleEl = document.getElementById('musicTrackTitle');
+      const prevBtn = document.getElementById('musicPrevBtn');
+      const nextBtn = document.getElementById('musicNextBtn');
+
+      const tieneArchivos = Array.isArray(cfg.musicaLista) && cfg.musicaLista.length > 0;
+      const tieneUrl = Boolean((cfg.musicaUrl || '').trim());
+      const mostrar = Boolean(cfg.musicaActiva) || tieneArchivos || tieneUrl;
+
+      if (!mostrar) {
+        player.classList.add('hidden');
+        mediaEl.pause();
+        document.getElementById('ytHiddenWrap').innerHTML = '';
+        return;
+      }
+
+      player.classList.remove('hidden');
+
+      if (cfg.musicaModo === 'archivo' && tieneArchivos) {
+        if (musicState.index >= cfg.musicaLista.length) musicState.index = 0;
+        const pista = cfg.musicaLista[musicState.index];
+        titleEl.textContent = pista.nombre || cfg.musicaTitulo || 'Música de la Tienda';
+        prevBtn.classList.toggle('hidden', cfg.musicaLista.length <= 1);
+        nextBtn.classList.toggle('hidden', cfg.musicaLista.length <= 1);
+        if (mediaEl.getAttribute('data-current-src') !== pista.src) {
+          mediaEl.src = pista.src;
+          mediaEl.setAttribute('data-current-src', pista.src);
+        }
+        mediaEl.onended = () => cambiarPistaMusic(1);
+      } else {
+        prevBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+        titleEl.textContent = cfg.musicaTitulo || 'Ambiente Musical';
+        const urlLimpia = (cfg.musicaUrl || '').trim();
+        const ytId = extraerYouTubeId(urlLimpia);
+        musicState.ytId = ytId;
+        if (!ytId && urlLimpia && mediaEl.getAttribute('data-current-src') !== urlLimpia) {
+          mediaEl.src = urlLimpia;
+          mediaEl.setAttribute('data-current-src', urlLimpia);
+        }
+      }
+    }
+
+    function togglePlayMusic() {
+      const db = getDB();
+      const cfg = db.config;
+      const mediaEl = document.getElementById('storeAudioTag');
+      const icon = document.getElementById('musicPlayIcon');
+      const ytWrap = document.getElementById('ytHiddenWrap');
+
+      if (musicState.playing) {
+        musicState.playing = false;
+        mediaEl.pause();
+        ytWrap.innerHTML = '';
+        icon.className = 'fa-solid fa-play';
+        return;
+      }
+
+      const tieneArchivos = Array.isArray(cfg.musicaLista) && cfg.musicaLista.length > 0;
+      const tieneUrl = Boolean((cfg.musicaUrl || '').trim());
+
+      if (!tieneArchivos && !tieneUrl) {
+        alert('Aún no has agregado un enlace (YouTube, MP3 o MP4) ni subido archivos desde la Oficina Virtual.');
+        return;
+      }
+
+      musicState.playing = true;
+      icon.className = 'fa-solid fa-pause';
+
+      if (cfg.musicaModo === 'enlace' && musicState.ytId) {
+        ytWrap.innerHTML = `<iframe width="560" height="315" src="https://www.youtube.com/embed/${musicState.ytId}?autoplay=1&loop=1&playlist=${musicState.ytId}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+      } else {
+        mediaEl.play().catch(() => {
+          musicState.playing = false;
+          icon.className = 'fa-solid fa-play';
+        });
+      }
+    }
+
+    function cambiarPistaMusic(delta) {
+      const db = getDB();
+      const lista = db.config.musicaLista || [];
+      if (!lista.length) return;
+      musicState.index = (musicState.index + delta + lista.length) % lista.length;
+      const mediaEl = document.getElementById('storeAudioTag');
+      mediaEl.src = lista[musicState.index].src;
+      mediaEl.setAttribute('data-current-src', lista[musicState.index].src);
+      document.getElementById('musicTrackTitle').textContent = lista[musicState.index].nombre || 'Pista';
+      if (musicState.playing) mediaEl.play().catch(() => {});
+    }
+
+    function minimizarReproductor() {
+      document.getElementById('floatingMusicPlayer').classList.add('hidden');
+      const btn = document.getElementById('restoreMusicBtn');
+      btn.classList.remove('hidden');
+      btn.classList.add('flex');
+    }
+
+    function restaurarReproductor() {
+      document.getElementById('floatingMusicPlayer').classList.remove('hidden');
+      const btn = document.getElementById('restoreMusicBtn');
+      btn.classList.add('hidden');
+      btn.classList.remove('flex');
+    }
+
+    function agregarCarrito(id, cantExtra = 1, variante = '') {
+      const idx = appState.carrito.findIndex(i => Number(i.id) === Number(id) && (i.variante || '') === (variante || ''));
+      if (idx >= 0) appState.carrito[idx].cantidad += cantExtra;
+      else appState.carrito.push({ id: Number(id), cantidad: cantExtra, variante: variante || '' });
+      localStorage.setItem('tienda_carrito_v3', JSON.stringify(appState.carrito));
+      actualizarBadgeCarrito();
+    }
+
+    function cambiarCant(index, delta) {
+      if (index < 0 || index >= appState.carrito.length) return;
+      appState.carrito[index].cantidad += delta;
+      if (appState.carrito[index].cantidad <= 0) appState.carrito.splice(index, 1);
+      localStorage.setItem('tienda_carrito_v3', JSON.stringify(appState.carrito));
+      actualizarBadgeCarrito();
+      renderCarrito();
+    }
+
+    function actualizarBadgeCarrito() {
+      const total = appState.carrito.reduce((a, b) => a + b.cantidad, 0);
+      document.getElementById('cartBadge').textContent = total;
+    }
+
+    function abrirCarrito() {
+      renderCarrito();
+      abrirModal('modalCarrito');
+    }
+
+    function renderCarrito() {
+      const db = getDB();
+      const cont = document.getElementById('carritoItems');
+      const box = document.getElementById('checkoutBox');
+      const foot = document.getElementById('carritoFooter');
+
+      if (!appState.carrito.length) {
+        cont.innerHTML = `<div class="text-center py-12 text-slate-400"><i class="fa-solid fa-cart-arrow-down text-4xl mb-2"></i><p class="text-sm">Tu carrito está vacío</p></div>`;
+        box.classList.add('hidden');
+        foot.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      foot.classList.remove('hidden');
+
+      cont.innerHTML = appState.carrito.map((item, index) => {
+        const p = db.productos.find(x => Number(x.id) === Number(item.id));
+        if (!p) return '';
+        const img = (p.imagenes && p.imagenes.length) ? p.imagenes[0] : 'https://placehold.co/100x100?text=Foto';
+        const precio = (p.precioOferta && Number(p.precioOferta) > 0) ? Number(p.precioOferta) : Number(p.precioNormal);
+        return `
+          <div class="flex items-center gap-3 bg-white p-2.5 rounded-xl border">
+            <img src="${img}" class="w-14 h-14 rounded-lg object-cover bg-slate-100" />
+            <div class="flex-1 min-w-0">
+              <p class="font-bold text-sm text-slate-800 truncate">${p.nombre}</p>
+              ${item.variante ? `<p class="text-[11px] text-rose-600 font-bold">${item.variante}</p>` : ''}
+              <p class="text-xs text-primary font-bold">${fmtL(precio)}</p>
+              <div class="flex items-center gap-2 mt-1">
+                <button onclick="cambiarCant(${index}, -1)" class="w-6 h-6 rounded bg-slate-100 font-bold text-xs">-</button>
+                <span class="text-xs font-bold w-4 text-center">${item.cantidad}</span>
+                <button onclick="cambiarCant(${index}, 1)" class="w-6 h-6 rounded bg-slate-100 font-bold text-xs">+</button>
+              </div>
+            </div>
+            <div class="text-right font-bold text-sm">${fmtL(precio * item.cantidad)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const cli = getClienteActual(db);
+      const ptsBox = document.getElementById('puntosCanjeBox');
+      if (cli && Number(cli.puntos || 0) > 0) {
+        const val = Number(cli.puntos) * Number(db.config.valorPuntoLempiras || 0.25);
+        document.getElementById('puntosCanjeDesc').textContent = `Tienes ${cli.puntos} pts (equivale a ${fmtL(val)})`;
+        ptsBox.classList.remove('hidden');
+      } else {
+        ptsBox.classList.add('hidden');
+      }
+
+      recalcularCarrito();
+    }
+
+    function aplicarCupon() {
+      const db = getDB();
+      const cli = getClienteActual(db);
+      const cod = document.getElementById('cuponInput').value.trim().toUpperCase();
+      const status = document.getElementById('cuponStatus');
+      status.classList.remove('hidden', 'text-red-600', 'text-emerald-600');
+
+      const cup = db.cupones.find(c => c.codigo.toUpperCase() === cod && c.activo && Number(c.usosRestantes) > 0);
+      if (!cup) {
+        appState.cuponAplicado = null;
+        status.textContent = 'Cupón inválido o sin usos disponibles.';
+        status.classList.add('text-red-600');
+        recalcularCarrito();
+        return;
+      }
+
+      if (cup.tipo === 'personal') {
+        if (!cli) {
+          appState.cuponAplicado = null;
+          status.textContent = 'Este cupón es personal. Inicia sesión para usarlo.';
+          status.classList.add('text-red-600');
+          recalcularCarrito();
+          return;
+        }
+        if (String(cup.clienteId) !== String(cli.id)) {
+          appState.cuponAplicado = null;
+          status.textContent = 'Este cupón personal pertenece a otro cliente.';
+          status.classList.add('text-red-600');
+          recalcularCarrito();
+          return;
+        }
+      }
+
+      appState.cuponAplicado = cup;
+      const descTxt = cup.tipoDescuento === 'porcentaje' ? `${cup.valor}%` : fmtL(cup.valor);
+      status.textContent = `Cupón ${cup.codigo} aplicado (${descTxt} de descuento).`;
+      status.classList.add('text-emerald-600');
+      recalcularCarrito();
+    }
+
+    function recalcularCarrito() {
+      const db = getDB();
+      const cli = getClienteActual(db);
+      let subtotal = 0;
+
+      appState.carrito.forEach(item => {
+        const p = db.productos.find(x => Number(x.id) === Number(item.id));
+        if (p) {
+          const precio = (p.precioOferta && Number(p.precioOferta) > 0) ? Number(p.precioOferta) : Number(p.precioNormal);
+          subtotal += precio * item.cantidad;
+        }
+      });
+
+      let descCupon = 0;
+      if (appState.cuponAplicado) {
+        descCupon = appState.cuponAplicado.tipoDescuento === 'porcentaje'
+          ? subtotal * (Number(appState.cuponAplicado.valor) / 100)
+          : Math.min(subtotal, Number(appState.cuponAplicado.valor));
+      }
+
+      const trasCupon = Math.max(0, subtotal - descCupon);
+      let descPuntos = 0;
+      const usarPts = document.getElementById('usarPuntosCheck')?.checked;
+      if (usarPts && cli && Number(cli.puntos || 0) > 0) {
+        const valPunto = Number(db.config.valorPuntoLempiras || 0.25);
+        const maxPts = Math.floor(trasCupon / valPunto);
+        const ptsUsar = Math.min(Number(cli.puntos), maxPts);
+        descPuntos = ptsUsar * valPunto;
+      }
+
+      const totalFinal = Math.max(0, trasCupon - descPuntos);
+
+      document.getElementById('totSubtotal').textContent = fmtL(subtotal);
+      document.getElementById('filaDescCupon').classList.toggle('hidden', descCupon <= 0);
+      document.getElementById('totDescCupon').textContent = `- ${fmtL(descCupon)}`;
+      document.getElementById('filaDescPuntos').classList.toggle('hidden', descPuntos <= 0);
+      document.getElementById('totDescPuntos').textContent = `- ${fmtL(descPuntos)}`;
+      document.getElementById('totFinal').textContent = fmtL(totalFinal);
+
+      const pGanar = document.getElementById('totPuntosGanar');
+      if (cli) {
+        const ganados = Math.floor(totalFinal / Number(db.config.lempirasPorPunto || 10));
+        pGanar.textContent = `Ganarás +${ganados} puntos con este pedido`;
+        pGanar.classList.remove('hidden');
+      } else {
+        pGanar.classList.add('hidden');
+      }
+    }
+
+    function enviarPedidoWhatsApp() {
+      const db = getDB();
+      const nombre = document.getElementById('cliNombreInput').value.trim();
+      const tel = document.getElementById('cliTelInput').value.trim();
+      const dir = document.getElementById('cliDirInput').value.trim();
+      const formaPago = document.getElementById('formaPagoSelect').value;
+
+      if (!nombre || !tel || !dir) {
+        alert('Completa tu nombre, teléfono y dirección de entrega.');
+        return;
+      }
+
+      let subtotal = 0;
+      const articulos = [];
+      appState.carrito.forEach(item => {
+        const p = db.productos.find(x => Number(x.id) === Number(item.id));
+        if (p) {
+          const precio = (p.precioOferta && Number(p.precioOferta) > 0) ? Number(p.precioOferta) : Number(p.precioNormal);
+          const linea = precio * item.cantidad;
+          subtotal += linea;
+          articulos.push({
+            id: p.id,
+            nombre: p.nombre,
+            variante: item.variante || '',
+            cantidad: item.cantidad,
+            precio,
+            subtotal: linea,
+            proveedor: p.proveedor || ''
+          });
+        }
+      });
+
+      let descCupon = 0;
+      let codUsado = '';
+      if (appState.cuponAplicado) {
+        const cup = db.cupones.find(c => c.codigo === appState.cuponAplicado.codigo && c.activo && Number(c.usosRestantes) > 0);
+        if (cup) {
+          descCupon = cup.tipoDescuento === 'porcentaje' ? subtotal * (Number(cup.valor) / 100) : Math.min(subtotal, Number(cup.valor));
+          codUsado = cup.codigo;
+          cup.usosRestantes = Math.max(0, Number(cup.usosRestantes) - 1);
+          if (cup.usosRestantes === 0) cup.activo = false;
+        }
+      }
+
+      const trasCupon = Math.max(0, subtotal - descCupon);
+      let descPuntos = 0;
+      let ptsCanjeados = 0;
+      let ptsGanados = 0;
+
+      const cli = getClienteActual(db);
+      if (cli) {
+        if (document.getElementById('usarPuntosCheck')?.checked && Number(cli.puntos || 0) > 0) {
+          const valPunto = Number(db.config.valorPuntoLempiras || 0.25);
+          const maxPts = Math.floor(trasCupon / valPunto);
+          ptsCanjeados = Math.min(Number(cli.puntos), maxPts);
+          descPuntos = ptsCanjeados * valPunto;
+        }
+        const totalTemp = Math.max(0, trasCupon - descPuntos);
+        ptsGanados = Math.floor(totalTemp / Number(db.config.lempirasPorPunto || 10));
+        cli.puntos = Math.max(0, Number(cli.puntos || 0) - ptsCanjeados + ptsGanados);
+        cli.telefono = tel;
+        cli.direccion = dir;
+      }
+
+      const totalFinal = Math.max(0, trasCupon - descPuntos);
+      const codigoPedido = 'PED-' + Math.floor(1000 + Math.random() * 9000);
+
+      const nuevoPedido = {
+        id: Date.now(),
+        codigo: codigoPedido,
+        clienteId: cli ? cli.id : null,
+        clienteNombre: nombre,
+        clienteTelefono: tel,
+        clienteDireccion: dir,
+        formaPago,
+        estadoPago: 'Pendiente de acordar',
+        articulos,
+        subtotal,
+        descuentoCupon: descCupon,
+        cuponUsado: codUsado,
+        puntosCanjeados: ptsCanjeados,
+        descuentoPuntos: descPuntos,
+        puntosGanados: ptsGanados,
+        totalFinal,
+        estado: ESTADOS_ORDEN[0],
+        fecha: new Date().toLocaleString('es-HN')
+      };
+
+      db.pedidos.unshift(nuevoPedido);
+      saveDB(db);
+
+      let msg = `*NUEVO PEDIDO ${codigoPedido} - ${db.config.nombre}*
+
+`;
+      msg += `*Cliente:* ${nombre}
+`;
+      msg += `*Teléfono:* ${tel}
+`;
+      msg += `*Dirección:* ${dir}
+`;
+      msg += `*Pago:* ${formaPago}
+
+`;
+      msg += `*Artículos:*
+`;
+      articulos.forEach(a => {
+        const varTxt = a.variante ? ` [${a.variante}]` : '';
+        msg += `• ${a.cantidad}x ${a.nombre}${varTxt} (${fmtL(a.subtotal)})
+`;
+      });
+      msg += `
+*Subtotal:* ${fmtL(subtotal)}
+`;
+      if (descCupon > 0) msg += `*Cupón (${codUsado}):* -${fmtL(descCupon)}
+`;
+      if (descPuntos > 0) msg += `*Puntos (${ptsCanjeados} pts):* -${fmtL(descPuntos)}
+`;
+      msg += `*TOTAL:* ${fmtL(totalFinal)}
+`;
+
+      appState.carrito = [];
+      appState.cuponAplicado = null;
+      localStorage.setItem('tienda_carrito_v3', '[]');
+      cerrarModal('modalCarrito');
+      renderTodo();
+
+      const wa = (db.config.whatsapp || '50489888275').replace(/[^0-9]/g, '');
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function abrirCuenta() {
+      const db = getDB();
+      const cli = getClienteActual(db);
+      if (cli) {
+        document.getElementById('authForms').classList.add('hidden');
+        document.getElementById('perfilClienteBox').classList.remove('hidden');
+        document.getElementById('perfNombre').textContent = cli.nombre;
+        document.getElementById('perfInfo').textContent = `${cli.correo} • ${cli.telefono}`;
+        document.getElementById('perfPuntos').textContent = `${cli.puntos || 0} pts`;
+        const equiv = Number(cli.puntos || 0) * Number(db.config.valorPuntoLempiras || 0.25);
+        document.getElementById('perfEquiv').textContent = `Equivale a ${fmtL(equiv)}`;
+
+        const misCupones = db.cupones.filter(c => c.tipo === 'personal' && String(c.clienteId) === String(cli.id) && c.activo && Number(c.usosRestantes) > 0);
+        document.getElementById('perfCupones').innerHTML = misCupones.length
+          ? misCupones.map(c => `<div class="p-2.5 rounded-xl border border-dashed border-primary bg-slate-50 flex justify-between items-center"><div><span class="font-extrabold text-primary text-sm">${c.codigo}</span><p class="text-xs text-slate-500">${c.tipoDescuento === 'porcentaje' ? c.valor + '%' : fmtL(c.valor)} • ${c.usosRestantes} uso(s)</p></div></div>`).join('')
+          : `<p class="text-xs text-slate-400">No tienes cupones personales activos.</p>`;
+      } else {
+        document.getElementById('authForms').classList.remove('hidden');
+        document.getElementById('perfilClienteBox').classList.add('hidden');
+      }
+      abrirModal('modalCuenta');
+    }
+
+    function cambiarTabAuth(tab) {
+      const esLogin = tab === 'login';
+      document.getElementById('formLoginCliente').classList.toggle('hidden', !esLogin);
+      document.getElementById('formRegistroCliente').classList.toggle('hidden', esLogin);
+      document.getElementById('tabBtnLogin').className = esLogin ? 'font-bold text-primary border-b-2 border-primary pb-1 text-sm' : 'font-semibold text-slate-400 pb-1 text-sm';
+      document.getElementById('tabBtnReg').className = !esLogin ? 'font-bold text-primary border-b-2 border-primary pb-1 text-sm' : 'font-semibold text-slate-400 pb-1 text-sm';
+    }
+
+    function registrarCliente(e) {
+      e.preventDefault();
+      const db = getDB();
+      const correo = document.getElementById('regCorreo').value.trim().toLowerCase();
+      if (db.clientes.some(c => c.correo.toLowerCase() === correo)) {
+        alert('Ese correo ya está registrado. Inicia sesión.');
+        return;
+      }
+      const nuevo = {
+        id: Date.now(),
+        nombre: document.getElementById('regNombre').value.trim(),
+        telefono: document.getElementById('regTel').value.trim(),
+        correo,
+        direccion: document.getElementById('regDir').value.trim(),
+        clave: document.getElementById('regClave').value,
+        puntos: 0
+      };
+      db.clientes.push(nuevo);
+      saveDB(db);
+      localStorage.setItem(SESSION_KEY, String(nuevo.id));
+      cerrarModal('modalCuenta');
+      renderTodo();
+    }
+
+    function iniciarSesionCliente(e) {
+      e.preventDefault();
+      const db = getDB();
+      const correo = document.getElementById('loginCorreo').value.trim().toLowerCase();
+      const clave = document.getElementById('loginClave').value;
+      const found = db.clientes.find(c => c.correo.toLowerCase() === correo && c.clave === clave);
+      if (!found) {
+        alert('Correo o contraseña incorrectos.');
+        return;
+      }
+      localStorage.setItem(SESSION_KEY, String(found.id));
+      cerrarModal('modalCuenta');
+      renderTodo();
+    }
+
+    function cerrarSesionCliente() {
+      localStorage.removeItem(SESSION_KEY);
+      cerrarModal('modalCuenta');
+      renderTodo();
+    }
+
+    function abrirRastreo() {
+      const db = getDB();
+      const cli = getClienteActual(db);
+      const resBox = document.getElementById('rastreoResultado');
+      if (cli) {
+        document.getElementById('rastreoCodigoInput').value = cli.telefono;
+        buscarRastreo();
+      } else {
+        const activos = db.pedidos.filter(p => p.estado !== 'Pedido completado');
+        resBox.innerHTML = activos.length
+          ? `<p class="text-xs text-slate-400">Ingresa tu código (ej. PED-1234) o teléfono para ver tu rastreo activo.</p>`
+          : `<div class="p-4 rounded-xl bg-slate-50 border text-xs text-slate-500">No hay pedidos activos en rastreo en este momento.</div>`;
+      }
+      abrirModal('modalRastreo');
+    }
+
+    function buscarRastreo() {
+      const db = getDB();
+      const q = document.getElementById('rastreoCodigoInput').value.trim().toLowerCase();
+      const resBox = document.getElementById('rastreoResultado');
+      if (!q) return;
+
+      const encontrados = db.pedidos.filter(p =>
+        p.estado !== 'Pedido completado' &&
+        ((p.codigo || '').toLowerCase().includes(q) || (p.clienteTelefono || '').toLowerCase().includes(q))
+      );
+
+      if (!encontrados.length) {
+        resBox.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border text-xs text-slate-500">No hay pedidos activos en rastreo para ese código o teléfono (si ya se entregó, revísalo en Historial).</div>`;
+        return;
+      }
+
+      const pasosActivos = ESTADOS_ORDEN.slice(0, -1);
+      resBox.innerHTML = encontrados.map(ped => {
+        const pasoActual = pasosActivos.indexOf(ped.estado);
+        return `
+          <div class="p-4 rounded-2xl border bg-slate-50 space-y-3">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <span class="font-extrabold text-primary text-sm">${ped.codigo}</span>
+                <p class="text-xs text-slate-500">${ped.fecha} • ${ped.clienteNombre}</p>
+              </div>
+              <span class="font-extrabold text-sm text-slate-900">${fmtL(ped.totalFinal)}</span>
+            </div>
+
+            <div class="bg-white p-3 rounded-xl border">
+              <p class="text-[11px] font-bold uppercase text-slate-400 mb-1">Estado actual</p>
+              <p class="text-sm font-bold text-emerald-700 mb-3"><i class="fa-solid fa-circle-check mr-1"></i> ${ped.estado}</p>
+              <div class="space-y-1.5">
+                ${pasosActivos.map((st, idx) => `
+                  <div class="flex items-center gap-2 text-xs ${idx <= pasoActual ? 'text-slate-800 font-semibold' : 'text-slate-400'}">
+                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${idx <= pasoActual ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500'}">${idx + 1}</span>
+                    <span>${st}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-600"><b>Artículos:</b> ${ped.articulos.map(a => `${a.cantidad}x ${a.nombre}${a.variante ? ' (' + a.variante + ')' : ''}`).join(', ')}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function abrirHistorialCliente() {
+      const db = getDB();
+      const cli = getClienteActual(db);
+      if (cli && !document.getElementById('historialFiltroInput').value.trim()) {
+        document.getElementById('historialFiltroInput').value = cli.telefono;
+      }
+      renderHistorialCliente();
+      abrirModal('modalHistorial');
+    }
+
+    function renderHistorialCliente() {
+      const db = getDB();
+      const q = document.getElementById('historialFiltroInput').value.trim().toLowerCase();
+      const cont = document.getElementById('historialLista');
+
+      let lista = db.pedidos;
+      if (q) {
+        lista = lista.filter(p =>
+          (p.codigo || '').toLowerCase().includes(q) ||
+          (p.clienteTelefono || '').toLowerCase().includes(q) ||
+          (p.clienteNombre || '').toLowerCase().includes(q)
+        );
+      }
+
+      if (!lista.length) {
+        cont.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border text-xs text-slate-500">No hay pedidos guardados en el historial.</div>`;
+        return;
+      }
+
+      cont.innerHTML = lista.map(ped => `
+        <div class="p-4 rounded-2xl border bg-slate-50 space-y-2.5">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <span class="font-extrabold text-slate-900 text-sm">${ped.codigo}</span>
+              <span class="ml-2 text-[11px] px-2 py-0.5 rounded-full font-bold ${ped.estado === 'Pedido completado' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${ped.estado}</span>
+              <p class="text-xs text-slate-500 mt-0.5">${ped.fecha} • ${ped.clienteNombre}</p>
+            </div>
+            <span class="font-extrabold text-sm text-primary">${fmtL(ped.totalFinal)}</span>
+          </div>
+
+          <p class="text-xs text-slate-700 bg-white p-2.5 rounded-xl border">
+            ${ped.articulos.map(a => `${a.cantidad}x ${a.nombre}${a.variante ? ' [' + a.variante + ']' : ''} (${fmtL(a.subtotal)})`).join(' • ')}
+          </p>
+
+          <div class="flex gap-2 pt-1">
+            <button onclick="volverAPedir(${ped.id})" class="flex-1 bg-secondary hover:opacity-90 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-rotate-right"></i> Volver a pedir
+            </button>
+            <button onclick="eliminarDelHistorial(${ped.id})" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-3 py-2 rounded-xl text-xs">
+              <i class="fa-solid fa-trash"></i> Quitar
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function volverAPedir(pedidoId) {
+      const db = getDB();
+      const ped = db.pedidos.find(p => Number(p.id) === Number(pedidoId));
+      if (!ped) return;
+      ped.articulos.forEach(a => {
+        if (a.id) agregarCarrito(a.id, a.cantidad || 1, a.variante || '');
+      });
+      cerrarModal('modalHistorial');
+      abrirCarrito();
+    }
+
+    function eliminarDelHistorial(pedidoId) {
+      const db = getDB();
+      db.pedidos = db.pedidos.filter(p => Number(p.id) !== Number(pedidoId));
+      saveDB(db);
+      renderHistorialCliente();
+    }
+
+    function abrirModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+    function cerrarModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    window.addEventListener('storage', renderTodo);
+    renderTodo();
+  </script>
+</body>
+</html>
